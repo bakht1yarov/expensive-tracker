@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xarajat Hisoblagich</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4ff; min-height: 100vh; padding: 1.5rem 1rem; }
+  .container { max-width: 560px; margin: 0 auto; }
+  h1 { text-align: center; color: #2d3436; margin-bottom: 1.5rem; font-size: 1.6rem; }
+  .balance-card { background: linear-gradient(135deg, #6c5ce7, #a29bfe); border-radius: 20px; padding: 1.5rem; color: #fff; text-align: center; margin-bottom: 1.2rem; }
+  .balance-card p { font-size: 0.85rem; opacity: 0.8; margin-bottom: 4px; }
+  .balance-card h2 { font-size: 2.2rem; font-weight: 700; }
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .summary-item { border-radius: 14px; padding: 1rem; text-align: center; }
+  .income-card { background: #d4edda; }
+  .expense-card { background: #f8d7da; }
+  .summary-item p { font-size: 0.8rem; margin-bottom: 4px; }
+  .income-card p { color: #155724; }
+  .expense-card p { color: #721c24; }
+  .summary-item h3 { font-size: 1.3rem; font-weight: 700; }
+  .income-card h3 { color: #28a745; }
+  .expense-card h3 { color: #dc3545; }
+  .add-form { background: #fff; border-radius: 16px; padding: 1.2rem; margin-bottom: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .add-form h3 { color: #2d3436; margin-bottom: 1rem; font-size: 1rem; }
+  .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input, select { padding: 0.65rem 0.9rem; border: 2px solid #eee; border-radius: 10px; font-size: 0.9rem; outline: none; transition: border 0.2s; background: #f8f9fa; }
+  input:focus, select:focus { border-color: #6c5ce7; background: #fff; }
+  .inp-desc { flex: 1; min-width: 140px; }
+  .inp-amt { width: 120px; }
+  .type-btn { padding: 0.65rem 0.9rem; border: 2px solid; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; }
+  .type-btn.income { border-color: #28a745; color: #28a745; background: transparent; }
+  .type-btn.income.active { background: #28a745; color: #fff; }
+  .type-btn.expense { border-color: #dc3545; color: #dc3545; background: transparent; }
+  .type-btn.expense.active { background: #dc3545; color: #fff; }
+  .add-btn { padding: 0.65rem 1.4rem; background: #6c5ce7; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+  .add-btn:hover { background: #5a4bd6; }
+  .transactions { background: #fff; border-radius: 16px; padding: 1.2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+  .transactions h3 { color: #2d3436; margin-bottom: 1rem; display: flex; justify-content: space-between; font-size: 1rem; }
+  .clear-btn { background: none; border: none; color: #aaa; cursor: pointer; font-size: 0.8rem; }
+  .clear-btn:hover { color: #e74c3c; }
+  .tx { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .tx:last-child { border-bottom: none; }
+  .tx-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .tx-info { flex: 1; }
+  .tx-name { font-size: 0.9rem; color: #2d3436; font-weight: 500; }
+  .tx-date { font-size: 0.75rem; color: #aaa; }
+  .tx-amount { font-weight: 700; font-size: 0.95rem; }
+  .tx-amount.inc { color: #28a745; }
+  .tx-amount.exp { color: #dc3545; }
+  .del-tx { background: none; border: none; color: #ccc; cursor: pointer; transition: color 0.2s; }
+  .del-tx:hover { color: #e74c3c; }
+  .empty { text-align: center; color: #aaa; padding: 1.5rem; font-size: 0.9rem; }
+  .chart-bar { height: 8px; background: #f0f0f0; border-radius: 4px; margin-top: 4px; overflow: hidden; }
+  .chart-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>💰 Xarajat Hisoblagich</h1>
+  <div class="balance-card">
+    <p>Umumiy Balans</p>
+    <h2 id="balance">0 so'm</h2>
+  </div>
+  <div class="summary">
+    <div class="summary-item income-card"><p>↑ Daromad</p><h3 id="totalInc">0</h3></div>
+    <div class="summary-item expense-card"><p>↓ Xarajat</p><h3 id="totalExp">0</h3></div>
+  </div>
+  <div class="add-form">
+    <h3>+ Yangi Yozuv</h3>
+    <div class="form-row" style="margin-bottom:8px">
+      <input class="inp-desc" type="text" id="desc" placeholder="Tavsif...">
+      <input class="inp-amt" type="number" id="amt" placeholder="Miqdor" min="0">
+      <select id="cat">
+        <option>🍽 Oziq-ovqat</option>
+        <option>🚌 Transport</option>
+        <option>🎭 Ko'ngil ochar</option>
+        <option>💊 Sog'liq</option>
+        <option>🏠 Uy-joy</option>
+        <option>💼 Ish</option>
+        <option>📱 Texnologiya</option>
+        <option>🎁 Boshqa</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <button class="type-btn income active" id="incBtn" onclick="setType('income')">+ Daromad</button>
+      <button class="type-btn expense" id="expBtn" onclick="setType('expense')">− Xarajat</button>
+      <button class="add-btn" onclick="addTx()">Qo'shish</button>
+    </div>
+  </div>
+  <div class="transactions">
+    <h3>Tarix <button class="clear-btn" onclick="clearAll()">Hammasini o'chirish</button></h3>
+    <div id="txList"></div>
+  </div>
+</div>
+<script>
+let txs = JSON.parse(localStorage.getItem('expenses') || '[]');
+let type = 'income';
+const fmt = n => n.toLocaleString('uz-UZ') + ' so\'m';
+const catIcons = { '🍽 Oziq-ovqat':'🍽','🚌 Transport':'🚌','🎭 Ko\'ngil ochar':'🎭','💊 Sog\'liq':'💊','🏠 Uy-joy':'🏠','💼 Ish':'💼','📱 Texnologiya':'📱','🎁 Boshqa':'🎁' };
+
+function setType(t) {
+  type = t;
+  document.getElementById('incBtn').classList.toggle('active', t==='income');
+  document.getElementById('expBtn').classList.toggle('active', t==='expense');
+}
+function addTx() {
+  const desc = document.getElementById('desc').value.trim();
+  const amt = parseFloat(document.getElementById('amt').value);
+  const cat = document.getElementById('cat').value;
+  if (!desc || !amt || amt <= 0) return alert('Ma\'lumotlarni to\'ldiring!');
+  txs.unshift({ id: Date.now(), desc, amt, cat, type, date: new Date().toLocaleDateString('uz-UZ') });
+  localStorage.setItem('expenses', JSON.stringify(txs));
+  document.getElementById('desc').value='';
+  document.getElementById('amt').value='';
+  render();
+}
+function delTx(id) { txs = txs.filter(t => t.id !== id); localStorage.setItem('expenses', JSON.stringify(txs)); render(); }
+function clearAll() { if(confirm('Hammasini o\'chirishni xohlaysizmi?')) { txs=[]; localStorage.removeItem('expenses'); render(); } }
+function render() {
+  const inc = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amt,0);
+  const exp = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amt,0);
+  const bal = inc - exp;
+  document.getElementById('balance').textContent = fmt(bal);
+  document.getElementById('totalInc').textContent = fmt(inc);
+  document.getElementById('totalExp').textContent = fmt(exp);
+  const list = document.getElementById('txList');
+  if (!txs.length) { list.innerHTML = '<div class="empty">Hozircha yozuv yo\'q.<br>Birinchi yozuvni qo\'shing!</div>'; return; }
+  list.innerHTML = txs.map(t => `<div class="tx">
+    <div class="tx-icon" style="background:${t.type==='income'?'#d4edda':'#f8d7da'}">${t.cat.split(' ')[0]}</div>
+    <div class="tx-info"><div class="tx-name">${t.desc}</div><div class="tx-date">${t.cat.split(' ').slice(1).join(' ')} · ${t.date}</div></div>
+    <span class="tx-amount ${t.type==='income'?'inc':'exp'}">${t.type==='income'?'+':'-'}${fmt(t.amt)}</span>
+    <button class="del-tx" onclick="delTx(${t.id})">✕</button>
+  </div>`).join('');
+}
+render();
+</script>
+</body>
+</html>
